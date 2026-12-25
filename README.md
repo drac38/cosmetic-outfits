@@ -11,7 +11,7 @@ A code mod for NVForever 0.10.0. Wear any outfit for its look and keep the DT, D
 - In co-op, your friend sees your look without needing the mod.
 
 **Install**
-1. Download `Cosmetic Outfits.zip` from the [releases page](https://github.com/drac38/cosmetic-outfits/releases) and unzip it.
+1. Download `Cosmetic.Outfits.zip` from the [releases page](https://github.com/drac38/cosmetic-outfits/releases) and unzip it.
 2. Put the `Cosmetic Outfits` folder in `Documents\My Games\NVForever\mods`.
 3. In the game, go to Settings → Code Mods, scroll to the bottom, and turn on "Enable code mod" for cosmetic-outfits.
 
