@@ -1,0 +1,300 @@
+; Cosmetic Outfits: reads what the code mod cannot, and tells it. The rules are in
+; NVForever\CodeMods\cosmetic-outfits\main.luau.
+SetGameMainLoopCallback (Begin Function { }
+	int iKey
+	int iSlot
+	int iMask
+	int iDown
+	int iEffect
+	int iEffects
+	int iRow
+	string_var sRow
+	string_var sText
+	float fHealth
+	float fFull
+	float fFrom
+	int iChore
+	int iWorn
+	ref rWorn
+	ref rCopy
+	array_var aItems
+	array_var aHealth
+	float fDT
+	float fDR
+	ref rItem
+	ref rEnchantment
+	ref rEffect
+	string_var sBox
+	string_var sId
+
+	; Nothing to do while the code mod is off.
+	let iKey := 0
+	let iKey := Call "CosmeticOutfits_Alive"
+	if iKey != 1
+		return
+	endif
+
+	; The key, on the ITEMS page only.
+	let iKey := 0
+	if MenuMode 1002
+		Call "CosmeticOutfits_Used"
+		let iKey := Call "CosmeticOutfits_Key"
+		let iKey := IsKeyPressed iKey
+
+	endif
+
+	; The condition of what is worn for a look: what a hit takes from it goes to the armor under it.
+	let iRow := Call "CosmeticOutfits_Slots"
+	while iRow > 0
+		let iSlot := Call "CosmeticOutfits_Slot" iRow
+		let rItem := player.GetEquippedObject iSlot
+		if rItem
+			let fHealth := player.GetEquippedCurrentHealth iSlot
+			let fFull := GetBaseHealth rItem
+			Call "CosmeticOutfits_Health" rItem fHealth fFull
+		endif
+		let iRow -= 1
+	loop
+
+	; What the mod wants done: 1 give an item this condition, 2 wear the copy that has that one and
+	; give it this one, 3 the same without leaving it on, 4 give a blank copy its armor's numbers.
+	let iChore := Call "CosmeticOutfits_Chore"
+	while iChore > 0
+		let rItem := Call "CosmeticOutfits_ChoreItem"
+		let fHealth := Call "CosmeticOutfits_ChoreTo"
+		let fFrom := Call "CosmeticOutfits_ChoreFrom"
+		if iChore == 1 && (player.GetItemCount rItem) == 1
+			let rCopy := player.GetFirstRefForItem rItem
+			if rCopy
+				rCopy.SetCurrentHealth fHealth
+			endif
+		else
+			if iChore == 3
+				let aItems := Ar_Construct "Array"
+				let aHealth := Ar_Construct "Array"
+				let iSlot := 0
+				while iSlot < 20
+					let rWorn := player.GetEquippedObject iSlot
+					Ar_Append aItems rWorn
+					Ar_Append aHealth (player.GetEquippedCurrentHealth iSlot)
+					let iSlot += 1
+				loop
+			endif
+			if iChore == 4
+				; The game makes the copy in play, not while a menu is open.
+				let rWorn := Call "CosmeticOutfits_ChoreOther"
+				if (GetType rItem) == 24
+					let fFull := GetBaseHealth rWorn
+					SetObjectHealth fFull rItem
+					let fDT := GetArmorDT rWorn
+					SetArmorDT fDT rItem
+					let fDR := GetArmorArmorRating rWorn
+					SetArmorArmorRating fDR rItem
+					let iMask := GetEquipmentSlotsMask rWorn
+					SetEquipmentSlotsMask iMask rItem
+					let rEnchantment := GetObjectEffect rWorn
+					if rEnchantment
+						SetObjectEffect rItem rEnchantment
+					endif
+					; Neither dropped nor sold.
+					SetQuestItem 1 rItem
+					Call "CosmeticOutfits_Dressed" rItem
+				endif
+			endif
+			if iChore == 2 || iChore == 3
+				player.EquipItemData rItem fFrom
+				if (player.GetEquipped rItem) == 0 && iChore == 2
+					player.EquipItem rItem 0 1
+				endif
+			endif
+			let iSlot := 0
+			let iWorn := 0
+			while iSlot < 20 && iWorn == 0 && iChore < 4
+				let rWorn := player.GetEquippedObject iSlot
+				if rWorn == rItem
+					player.SetEquippedCurrentHealth fHealth iSlot
+					let iWorn := 1
+				endif
+				let iSlot += 1
+			loop
+			if iChore == 3 && iWorn
+				; Off again, and what was in its place back on.
+				player.UnequipItem rItem 0 1
+				let iSlot := 0
+				while iSlot < 20
+					let rWorn := aItems[iSlot]
+					if rWorn
+						if (player.GetEquipped rWorn) == 0
+							let fFrom := aHealth[iSlot]
+							player.EquipItemData rWorn fFrom
+						endif
+					endif
+					let iSlot += 1
+				loop
+			endif
+		endif
+		let iChore := Call "CosmeticOutfits_Chore"
+	loop
+
+	; What to do this frame: 0 nothing, 1 tell what is worn, 2 that and the press,
+	; 3 the keys the Pip-Boy uses, 4 what every key is called.
+	let iDown := Call "CosmeticOutfits_Frame" iKey
+	if iDown == 3
+		let iKey := GetControl 14
+		let iSlot := 14
+		Call "CosmeticOutfits_Control" iSlot iKey
+		let iSlot := 17
+		while iSlot < 25
+			let iKey := GetControl iSlot
+			Call "CosmeticOutfits_Control" iSlot iKey
+			let iSlot += 1
+		loop
+	elseif iDown == 4
+		let iSlot := 1
+		while iSlot < 256
+			let sBox := GetKeyName iSlot
+			Call "CosmeticOutfits_KeyName" iSlot sBox
+			let iSlot += 1
+		loop
+		sv_Destruct sBox
+	endif
+	if iDown > 2
+		let iDown := 0
+	endif
+	while iDown
+		Call "CosmeticOutfits_WornStart"
+		let iSlot := 0
+		while iSlot < 20
+			let rItem := player.GetEquippedObject iSlot
+			if rItem
+				if (GetType rItem) == 24
+					let fHealth := player.GetEquippedCurrentHealth iSlot
+					let fFull := GetBaseHealth rItem
+					let iMask := GetEquipmentSlotsMask rItem
+					let sId := GetEditorID rItem
+					let fDT := GetArmorDT rItem
+					let fDR := (GetArmorArmorRating rItem) / 100 ; the game keeps it in hundredths
+					let sBox := GetName rItem
+					Call "CosmeticOutfits_Worn" rItem sId iMask fDT fDR fHealth fFull iSlot sBox
+					; What its enchantment adds to actor values while worn (type 0 with flag 1, flag 2 takes away).
+					let rEnchantment := GetObjectEffect rItem
+					if rEnchantment
+						let iEffects := GetNumEffects rEnchantment
+						let iEffect := 0
+						while iEffect < iEffects
+							let rEffect := GetNthEffectBase rEnchantment iEffect
+							if (GetBaseEffectArchetype rEffect) == 0 && (GetBaseEffectFlag rEffect 1)
+								let iKey := GetBaseEffectAV rEffect
+								let fDT := GetNthEffectTraitNumeric rEnchantment iEffect 0
+								if GetBaseEffectFlag rEffect 2
+									let fDT := 0 - fDT
+								endif
+								Call "CosmeticOutfits_Bonus" rItem iKey fDT
+							endif
+							let iEffect += 1
+						loop
+					endif
+				endif
+			endif
+			let iSlot += 1
+		loop
+		; The armor under the looks as it is now: hits wear it, and it can be repaired.
+		let iRow := Call "CosmeticOutfits_Unders"
+		while iRow > 0
+			let rItem := Call "CosmeticOutfits_Under" iRow
+			let rCopy := player.GetFirstRefForItem rItem
+			if rCopy
+				let fHealth := rCopy.GetCurrentHealth
+				let fFull := GetBaseHealth rItem
+				let fDT := GetArmorDT rItem
+				let fDR := (GetArmorArmorRating rItem) / 100 ; the game keeps it in hundredths
+				let sBox := GetName rItem
+				Call "CosmeticOutfits_Hidden" rItem fDT fDR fFull fHealth sBox
+			endif
+			let iRow -= 1
+		loop
+		if iDown == 2
+			let rItem := GetSelectedItemBaseRef
+			if rItem
+				if (GetType rItem) == 24
+					let iMask := GetEquipmentSlotsMask rItem
+					let sId := GetEditorID rItem
+					let sBox := GetName rItem
+					Call "CosmeticOutfits_Press" rItem sId iMask sBox
+				endif
+			endif
+			; Once more, for what is worn now.
+			let iDown := 1
+		else
+			let iDown := 0
+			let iKey := Call "CosmeticOutfits_Update"
+			if iKey && MenuMode 1002
+				RefreshItemsList
+			endif
+			let sBox := Call "CosmeticOutfits_Message"
+			if (sv_Length sBox) > 0
+				MessageBoxEx "%z" sBox
+			endif
+		endif
+		sv_Destruct sBox
+		sv_Destruct sId
+	loop
+
+	if MenuMode 1002
+		; The words for the key, under the page's own.
+		let sBox := ""
+		let rItem := GetSelectedItemBaseRef
+		if rItem
+			if (GetType rItem) == 24
+				let sBox := Call "CosmeticOutfits_Hint" rItem
+			endif
+		endif
+		if (GetUIFloatAlt "InventoryMenu\GLOW_BRANCH\IM_MainRect\CosmeticOutfitsHint\y") == -999
+			InjectUIComponent "InventoryMenu\GLOW_BRANCH\IM_MainRect" "<text name=%qCosmeticOutfitsHint%q><x><copy>881</copy><sub src=%qme()%q trait=%qwidth%q/></x><y>104</y><font>2</font><depth>5</depth><visible>1</visible><string></string></text>"
+		endif
+		SetUIStringAlt "InventoryMenu\GLOW_BRANCH\IM_MainRect\CosmeticOutfitsHint\string" "%z" sBox
+		sv_Destruct sBox
+
+		; The squares: filled for the armor under a look, hollow for the look.
+		let rItem := Call "CosmeticOutfits_Unnamed"
+		while rItem
+			let sBox := GetName rItem
+			Call "CosmeticOutfits_Named" rItem sBox
+			sv_Destruct sBox
+			let rItem := Call "CosmeticOutfits_Unnamed"
+		loop
+		let iRow := Call "CosmeticOutfits_Rows"
+		while iRow > 0
+			let sText := Call "CosmeticOutfits_RowName" iRow
+			let iSlot := Call "CosmeticOutfits_RowSquare" iRow
+			; The page names a row's tile as its item.
+			let sRow := "InventoryMenu\GLOW_BRANCH\IM_MainRect\IM_InventoryList\" + sText
+			; These rows get a square of the mod's own: the page writes its own anew whenever the
+			; selection moves, after this script. The page's is made too narrow to see meanwhile.
+			; The hollow one lies where the page's own is for the selected row.
+			if iSlot > 1
+				if (GetUIFloatAlt (sRow + "\CosmeticOutfitsMark\y")) == -999 && (GetUIFloatAlt (sRow + "\listindex")) != -999
+					InjectUIComponent sRow "<image name=%qCosmeticOutfitsMark%q><filename>square.dds</filename><texatlas>Interface\InterfaceShared.tai</texatlas><width>25</width><height>25</height><x>15</x><y>18</y><visible>1</visible></image>"
+				endif
+				if iSlot == 2
+					SetUIStringAlt (sRow + "\CosmeticOutfitsMark\filename") "square.dds"
+					SetUIFloatAlt (sRow + "\CosmeticOutfitsMark\x") 13
+					SetUIFloatAlt (sRow + "\CosmeticOutfitsMark\y") 17.5
+				else
+					SetUIStringAlt (sRow + "\CosmeticOutfitsMark\filename") "square_filled.dds"
+					SetUIFloatAlt (sRow + "\CosmeticOutfitsMark\x") 15
+					SetUIFloatAlt (sRow + "\CosmeticOutfitsMark\y") 18
+				endif
+				SetUIFloatAlt (sRow + "\CosmeticOutfitsMark\visible") 1
+				SetUIFloatAlt (sRow + "\IM_Template_ItemMarker\width") 0
+			else
+				SetUIFloatAlt (sRow + "\CosmeticOutfitsMark\visible") 0
+				SetUIFloatAlt (sRow + "\IM_Template_ItemMarker\width") 25
+				SetUIFloatAlt (sRow + "\IM_Template_ItemMarker\visible") iSlot
+			endif
+			sv_Destruct sText
+			sv_Destruct sRow
+			let iRow -= 1
+		loop
+	endif
+End) 1 1 3

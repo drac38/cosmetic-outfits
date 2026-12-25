@@ -1,0 +1,42 @@
+COSMETIC OUTFITS 0.5.0, for NVForever 0.10.0 (code mod by drac38)
+
+Wear any outfit for its look and keep the protection, bonuses and wear of the armor you had on.
+Or hide the armor you have on and show nothing.
+
+INSTALL
+Put this "Cosmetic Outfits" folder in Documents\My Games\NVForever\mods
+In the game: Settings, Code Mods, scroll to the very bottom, cosmetic-outfits, Enable code mod.
+
+USE
+Pip-Boy, ITEMS, Apparel: select an outfit and press C. Press C on it again to put your armor back on.
+To wear the outfit for real instead (its own stats, no armor under it), use it as usual with Enter or a click.
+Hat, clothes and eyewear can each have a look of their own.
+The page shows "Cosmetic C)" or "Armor Back C)" at the top right.
+In the list, the armor you have under it shows the filled square and the outfit the hollow one.
+The key is a setting right under the mod's on/off row. You get a warning if the Pip-Boy already uses it.
+
+HIDE YOUR ARMOR
+Select the armor, helmet or other apparel you have on ("Hide C)" at the top right) and press C: nobody
+sees it any more, and you keep its DT, DR and bonuses. Press C on it again ("Show C)") to see it again.
+While it is hidden, your list has a second row for it, such as "Combat Armor (hidden)". That is the
+invisible copy you wear: it weighs nothing, cannot be dropped, and goes away by itself.
+Armor you put on a moment ago, in the same visit to the Pip-Boy, shows "Hides on Exit C)" and is hidden
+once you close the Pip-Boy.
+Hits wear down the real armor, also while it is hidden.
+
+CO-OP
+Your friend sees the outfit, or no armor when you hide it, without having the mod.
+
+CONDITION
+Hits wear down the armor under the outfit, point for point, and never the outfit. As the armor gets
+worse its protection drops as usual, and repairing it brings it back; you are told when it is worn out.
+An outfit in very poor condition shows a bit more while it is worn as a look, and has its own condition
+back when you take it off. If you carry two of the same armor, the one you had on gets the wear, but the
+Pip-Boy only shows it once you wear that armor again.
+
+GOOD TO KNOW
+DT, DR and bonuses (Guns +5 and so on) are the armor's, not the outfit's. The outfit is really worn,
+so faction disguises and weight class are the outfit's. Special effects that are not a plain
+stat bonus (healing over time, for one) are not carried over. Keep the armor in your inventory; it
+counts only while you carry it.
+Before removing the mod, press C on the outfit to take the look off, and on hidden armor to show it.

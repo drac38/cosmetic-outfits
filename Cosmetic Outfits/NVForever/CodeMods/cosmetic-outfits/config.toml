@@ -1,0 +1,12 @@
+[outfit_key]
+type = "text"
+default = "C"
+label = "Cosmetic outfit key"
+description = "Pip-Boy, Apparel: wears an outfit for its look, or hides what you have on. Again: undo. Any key by name (C, F6, PgUp)."
+widget = "keybind"
+
+[protection]
+type = "bool"
+default = true
+label = "Outfits keep your armor's stats"
+description = "On: you keep the stats of the armor under the outfit, and hits wear that armor. Off: the outfit's own. Hidden armor always keeps its stats."

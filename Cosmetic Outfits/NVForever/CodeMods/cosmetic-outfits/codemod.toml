@@ -1,0 +1,12 @@
+id = "cosmetic-outfits"
+name = "Cosmetic Outfits"
+version = "0.5.0"
+api = "0.2"
+runtime = "luau"
+scripts = ["main.luau"]
+authors = ["drac38"]
+license = "MIT OR Apache-2.0"
+description = "Wear any outfit for its look, or hide your armor, and keep the armor's protection and bonuses. Press C on apparel in the Pip-Boy."
+permissions = ["config", "content.define", "events", "game.read", "game.write", "save", "script.functions", "ui"]
+script-permissions = ["config", "content.define", "events", "game.read", "game.write", "save", "script.functions", "ui"]
+function-prefix = "CosmeticOutfits_"
